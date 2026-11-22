@@ -8,7 +8,7 @@ Encadrement : Pr. Lalla Amina Charaf
 | Membre | Rôle(s) |
 |---|---|
 | Hajar Benlemlih | Chef de projet, responsable rapport |
-| Coéquipière (nom à confirmer) | Responsable évaluation, responsable infrastructure |
+| El moussati Ferdaous | Responsable évaluation, responsable infrastructure |
 
 ## Organisation du travail
 
