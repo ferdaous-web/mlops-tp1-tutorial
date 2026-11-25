@@ -13,6 +13,7 @@ venv/
 
 # Données et modèles volumineux (documenter l'origine dans data/README.md)
 data/raw/
+data/processed/
 data/large/
 models/
 *.gguf
