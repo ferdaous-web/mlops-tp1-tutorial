@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import re
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -103,8 +104,12 @@ def run(input_path: str, out_dir: str) -> dict:
     out.mkdir(parents=True, exist_ok=True)
 
     # les workers Python doivent pouvoir importer ce module (UDF)
+    # et doivent pointer sur CE python (sinon PYTHON_VERSION_MISMATCH :
+    # PYSPARK_PYTHON=python est preset sur la machine -> Python 3.13)
     src_dir = str(Path(__file__).resolve().parent)
     os.environ["PYTHONPATH"] = src_dir + os.pathsep + os.environ.get("PYTHONPATH", "")
+    os.environ["PYSPARK_PYTHON"] = sys.executable
+    os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
     spark = (
         SparkSession.builder.master("local[2]")

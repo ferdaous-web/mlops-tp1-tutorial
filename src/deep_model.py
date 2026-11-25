@@ -164,6 +164,12 @@ def run() -> dict:
         if f1 > best_f1:
             best_f1, best_t = f1, t
 
+    # modele + seuil figes pour l'agent d'explication
+    torch.save(
+        {"state_dict": model.state_dict(), "seuil": best_t, "max_len": max_len},
+        SEQUENCES.parent / "lstm.pt",
+    )
+
     s_te = predict(model, loaders["test"])
     y_te = y[te_mask.to_numpy()]
     pred = s_te > best_t
