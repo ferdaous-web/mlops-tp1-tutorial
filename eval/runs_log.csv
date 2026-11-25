@@ -3,3 +3,7 @@ date,commit,modele,version,temperature,jeu_de_test,metrique,valeur,remarque
 2026-11-25,686defb,isolation_forest,sklearn-1.9.1,,HDFS_v1_sample300k,recall,0.4467,seed=42; seuil_val=-0.1477; templates=24; n_test=4669; anormaux_test=244
 2026-11-25,686defb,isolation_forest,sklearn-1.9.1,,HDFS_v1_sample300k,f1,0.2962,seed=42; seuil_val=-0.1477; templates=24; n_test=4669; anormaux_test=244
 2026-11-25,686defb,isolation_forest,sklearn-1.9.1,,HDFS_v1_sample300k,pr_auc,0.035,seed=42; seuil_val=-0.1477; templates=24; n_test=4669; anormaux_test=244
+2026-11-25,4bc9728,lstm,torch-2.15.0+cpu,,HDFS_v1_sample300k,precision,0.2587,seed=42; epochs=30; seuil_val=0.9990; max_len=249; val_auc=0.5115; n_test=4669; anormaux_test=244
+2026-11-25,4bc9728,lstm,torch-2.15.0+cpu,,HDFS_v1_sample300k,recall,0.5492,seed=42; epochs=30; seuil_val=0.9990; max_len=249; val_auc=0.5115; n_test=4669; anormaux_test=244
+2026-11-25,4bc9728,lstm,torch-2.15.0+cpu,,HDFS_v1_sample300k,f1,0.3517,seed=42; epochs=30; seuil_val=0.9990; max_len=249; val_auc=0.5115; n_test=4669; anormaux_test=244
+2026-11-25,4bc9728,lstm,torch-2.15.0+cpu,,HDFS_v1_sample300k,pr_auc,0.2318,seed=42; epochs=30; seuil_val=0.9990; max_len=249; val_auc=0.5115; n_test=4669; anormaux_test=244
