@@ -13,6 +13,7 @@ l'application sur val/test est un match figé (dict), sans apprentissage.
 """
 import argparse
 import json
+import os
 import re
 import time
 from datetime import datetime
@@ -100,6 +101,10 @@ def run(input_path: str, out_dir: str) -> dict:
     input_path = Path(input_path)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+
+    # les workers Python doivent pouvoir importer ce module (UDF)
+    src_dir = str(Path(__file__).resolve().parent)
+    os.environ["PYTHONPATH"] = src_dir + os.pathsep + os.environ.get("PYTHONPATH", "")
 
     spark = (
         SparkSession.builder.master("local[2]")
@@ -216,6 +221,7 @@ def run(input_path: str, out_dir: str) -> dict:
         "spark_seconds": round(t1 - t0, 1),
     }
     print("STATS " + json.dumps(stats))
+    (out / "stats.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
     spark.stop()
     return stats
 
