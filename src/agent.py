@@ -153,6 +153,8 @@ def verify_citations(text: str, sorted_nos: list[int]) -> dict:
 
 
 def main() -> None:
+    if hasattr(__import__("sys").stdout, "reconfigure"):
+        __import__("sys").stdout.reconfigure(encoding="utf-8")  # accents console
     ap = argparse.ArgumentParser()
     ap.add_argument("--block", default=None)
     ap.add_argument("--no-llm", action="store_true", help="explication par regles")

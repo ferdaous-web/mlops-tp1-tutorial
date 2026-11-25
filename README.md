@@ -47,10 +47,16 @@ Modèle de langage utilisé : à définir dans `.env` (`LLM_PROVIDER=ollama`, `L
 python src/main.py               # échantillon 300k : téléchargement → Spark/Drain → baseline IF
 python src/main.py --full        # jeu complet HDFS (11,2 M lignes)
 python src/main.py --skip-download
+python src/deep_model.py         # LSTM sur les séquences (F1 0,3517 > baseline 0,2962)
+python src/agent.py              # agent d'explication + vérificateur de citations (Ollama)
+python src/agent.py --no-llm     # même chose sans LLM (explication par règles)
+python src/a2.py                 # A2 : temps Spark sur 3 volumes (1M/5M/11M)
 ```
 
 Sous Windows, avec le venv du dépôt : `.venv\Scripts\python.exe src\main.py`.
 Java 17 requis (déjà présent sur la machine de dev ; installé dans le Dockerfile).
+L'agent utilise Ollama (`docker compose up -d ollama` + modèle
+`qwen2.5:1.5b`), sinon il bascule automatiquement en mode règles.
 
 ## Tester
 
@@ -75,7 +81,9 @@ Le protocole est décrit dans `eval/protocole.md`. Chaque exécution est notée 
 | Système | Métrique | Valeur | Jeu de test |
 |---|---|---|---|
 | Baseline Isolation Forest | F1 | 0,2962 (PR-AUC 0,0350) | HDFS échantillon 300k, 4 669 blocs test (sprint 2) |
-| Notre système (LSTM) | F1 | non mesuré (sprint 3) | Loghub HDFS v1 |
+| Notre système (LSTM) | F1 | **0,3517** (PR-AUC 0,2318) — F1 ≥ baseline ✅ | HDFS échantillon 300k (sprint 3) |
+| Agent d'explication | Citations valides | 100 % (LLM qwen2.5:1.5b) | blocs anormaux du test |
+| Temps Spark (A2) | secondes | 1M = 708,6 · 5M = 3289,3 · 11M = 4401,6 | HDFS v1 complet |
 
 ## Limites, sécurité et éthique
 

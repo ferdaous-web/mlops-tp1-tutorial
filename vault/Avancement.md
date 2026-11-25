@@ -18,10 +18,18 @@
 - **Orchestration** : `src/main.py` → `python src/main.py` = démo bout en bout (`Projet S9 : pipeline complet OK.`). README à jour.
 - **Git** : branche `sprint2`, 3 commits (`13ba3fc` env, `686defb` pipeline, `f9f0dfe` baseline) → PR pour relecture Ferdaous.
 
+## ✅ Sprint 3 fait (25/11/2026)
+
+- **Modèle profond (LSTM)** : `src/deep_model.py` — Embedding + LSTM packé sur `sequences.parquet`, seuil sur val, seed 42. **F1 test = 0,3517 · PR-AUC 0,2318** → **bat la baseline (0,2962)** ✅ critère A1 atteint. Modèle figé dans `data/processed/lstm.pt`.
+- **A2 (temps Spark, 3 volumes)** : `src/a2.py` → **1M = 708,6 s · 5M = 3289,3 s · 11,2M = 4401,6 s** (journalisé dans `eval/runs_log.csv`).
+- **Agent d'explication** : `src/agent.py` — liste les lignes du bloc `[L<n>]`, demande une explication en français à Ollama (`qwen2.5:1.5b` en conteneur), **vérificateur de citations** (chaque `[L<n>]` doit exister dans le bloc) → **100 % de citations valides** mesuré. Repli automatique en mode règles sans LLM.
+- Fixes : `PYSPARK_PYTHON` forcé au venv (sinon mismatch Python 3.13 système), workers Spark importent `src/`.
+- tout en local (branche `sprint3`), aucun push.
+
 ## ⬜ À faire ensuite
 
-- **Séance 3 (30 nov–5 déc)** : démo `python src/main.py`, fiche d'avancement à rendre avant le 29.
-- **Sprint 3 / Jalon 2 (7–12 déc)** : LSTM/transformeur sur séquences, agent d'explication + vérificateur de citations, mesures A1 complètes (F1 profond ≥ baseline), A2 temps Spark 3 volumes.
+- **Séance 3 (30 nov–5 déc)** : démo `python src/main.py` + `src/deep_model.py` + `src/agent.py`, fiche d'avancement prête (`docs/seance3/fiche_avancement.md`).
+- **Optionnel Jalon 2** : entraîner le LSTM sur le jeu complet (`data/processed_full` déjà produit par A2) pour des mesures A1 complètes.
 - Rapport final (Hajar) + infrastructure/évaluation (Ferdaous).
 
 ## 🚫 Bloqué
@@ -30,7 +38,9 @@
 - Vigilance : volume HDFS vs machine locale → échantillon pour dev, Colab/Kaggle pour les mesures complètes.
 - Point mineur : nom de Ferdaous déjà dans README ; à propager dans `docs/jalon1/note_de_cadrage.md` §5.
 
-## Non mesuré / mesures en cours
+## Mesures
 
-- Première mesure obtenue (sprint 2) : baseline IF F1 = 0,2962 sur échantillon 300k — voir `eval/runs_log.csv`.
-- Modèle profond et agent d'explication : pas encore mesurés (sprint 3).
+- Baseline IF : F1 = 0,2962 (échantillon 300k) — `eval/runs_log.csv`.
+- **LSTM : F1 = 0,3517 ≥ baseline ✅** (échantillon 300k) — `eval/runs_log.csv`.
+- Agent : citations valides = **100 %** (LLM réel) — `eval/runs_log.csv`.
+- A2 : 708,6 s / 3289,3 s / 4401,6 s sur 1M / 5M / 11,2M lignes.
