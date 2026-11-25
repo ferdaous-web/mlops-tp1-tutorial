@@ -44,23 +44,28 @@ Modèle de langage utilisé : à définir dans `.env` (`LLM_PROVIDER=ollama`, `L
 ## Utilisation
 
 ```bash
-python src/main.py
+python src/main.py               # échantillon 300k : téléchargement → Spark/Drain → baseline IF
+python src/main.py --full        # jeu complet HDFS (11,2 M lignes)
+python src/main.py --skip-download
 ```
 
-## Tester
+Sous Windows, avec le venv du dépôt : `.venv\Scripts\python.exe src\main.py`.
+Java 17 requis (déjà présent sur la machine de dev ; installé dans le Dockerfile).
 
-Aucun test automatisé à ce stade (Jalon 1). Vérification de l'environnement :
+## Tester
 
 ```bash
 python src/main.py
 ```
 
-La commande doit afficher `Projet S9 : environnement prêt.`
+La commande doit afficher `Projet S9 : pipeline complet OK.` avec les métriques
+`RESULTATS {...}` en fin d'exécution (les étapes sont idempotentes : un second
+lançement réutilise données et parquets déjà produits).
 
 ## Reproduire l'évaluation
 
 ```bash
-# à compléter au Jalon 2 (pipeline Spark + baseline)
+python src/main.py --skip-download   # ou --skip-download --full
 ```
 
 Le protocole est décrit dans `eval/protocole.md`. Chaque exécution est notée dans `eval/runs_log.csv`.
@@ -69,8 +74,8 @@ Le protocole est décrit dans `eval/protocole.md`. Chaque exécution est notée 
 
 | Système | Métrique | Valeur | Jeu de test |
 |---|---|---|---|
-| Baseline | F1 | non mesuré (Jalon 1) | Loghub HDFS v1 |
-| Notre système | F1 | non mesuré (Jalon 1) | Loghub HDFS v1 |
+| Baseline Isolation Forest | F1 | 0,2962 (PR-AUC 0,0350) | HDFS échantillon 300k, 4 669 blocs test (sprint 2) |
+| Notre système (LSTM) | F1 | non mesuré (sprint 3) | Loghub HDFS v1 |
 
 ## Limites, sécurité et éthique
 

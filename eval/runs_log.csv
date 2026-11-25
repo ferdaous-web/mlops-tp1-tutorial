@@ -1,1 +1,5 @@
 date,commit,modele,version,temperature,jeu_de_test,metrique,valeur,remarque
+2026-11-25,686defb,isolation_forest,sklearn-1.9.1,,HDFS_v1_sample300k,precision,0.2215,seed=42; seuil_val=-0.1477; templates=24; n_test=4669; anormaux_test=244
+2026-11-25,686defb,isolation_forest,sklearn-1.9.1,,HDFS_v1_sample300k,recall,0.4467,seed=42; seuil_val=-0.1477; templates=24; n_test=4669; anormaux_test=244
+2026-11-25,686defb,isolation_forest,sklearn-1.9.1,,HDFS_v1_sample300k,f1,0.2962,seed=42; seuil_val=-0.1477; templates=24; n_test=4669; anormaux_test=244
+2026-11-25,686defb,isolation_forest,sklearn-1.9.1,,HDFS_v1_sample300k,pr_auc,0.035,seed=42; seuil_val=-0.1477; templates=24; n_test=4669; anormaux_test=244
