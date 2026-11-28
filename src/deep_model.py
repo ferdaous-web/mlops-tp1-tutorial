@@ -1,11 +1,13 @@
 """LSTM sur sequences.parquet — meme protocole que baseline.py.
 
-Usage : python src/deep_model.py   (attend data/processed/sequences.parquet)
+Usage : python src/deep_model.py                 (echantillon 300k)
+        python src/deep_model.py --data data/processed_full   (jeu complet)
 
 Protocole §4 : entrainement supervise sur train (labels HDFS), modele retenu
 sur val (PR-AUC), seuil maximisant le F1 sur val applique une fois au test ;
 metriques P/R/F1/PR-AUC ; trace dans eval/runs_log.csv.
 """
+import argparse
 import json
 import random
 import subprocess
@@ -65,11 +67,12 @@ def encode(ids) -> list:
 
 
 def to_tensor(ids_lists, max_len) -> torch.Tensor:
-    x = torch.zeros((len(ids_lists), max_len), dtype=torch.long)
+    # uint8 : ids <= 255, divise par 8 la RAM (jeu complet = 575k sequences)
+    x = torch.zeros((len(ids_lists), max_len), dtype=torch.uint8)
     for i, ids in enumerate(ids_lists):
         enc = encode(ids)[:max_len]
         if enc:
-            x[i, : len(enc)] = torch.tensor(enc, dtype=torch.long)
+            x[i, : len(enc)] = torch.tensor(enc, dtype=torch.uint8)
     return x
 
 
@@ -87,7 +90,7 @@ class LstmAnomaly(nn.Module):
         # declenche un chemin autograd 47x plus lent + etat pollue par le pad)
         lens = (x != 0).sum(1).clamp(min=1).cpu()
         packed = nn.utils.rnn.pack_padded_sequence(
-            self.emb(x), lens, batch_first=True, enforce_sorted=False
+            self.emb(x.long()), lens, batch_first=True, enforce_sorted=False
         )
         _, (h, _) = self.lstm(packed)
         return self.head(h[0]).squeeze(1)
@@ -102,7 +105,10 @@ def predict(model, loader) -> np.ndarray:
     return np.concatenate(out)
 
 
-def run() -> dict:
+def run(data_dir: str | None = None) -> dict:
+    global SEQUENCES, VOCAB, UNK_IDX
+    if data_dir:
+        SEQUENCES = Path(data_dir) / "sequences.parquet"
     t0 = time.time()
     seed = load_seed()
     random.seed(seed)
@@ -110,6 +116,10 @@ def run() -> dict:
     torch.manual_seed(seed)
 
     df = load_dataset()
+    # vocab dynamique : le jeu complet a 45 templates (le sample 25)
+    max_t = max((max(ids) for ids in df["template_ids"] if len(ids)), default=1)
+    UNK_IDX = int(max_t) + 1
+    VOCAB = UNK_IDX + 1
     tr_mask = df["split"] == "train"
     va_mask = df["split"] == "val"
     te_mask = df["split"] == "test"
@@ -237,7 +247,10 @@ def run() -> dict:
 
 
 def main() -> None:
-    run()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=None, help="dossier data/processed* a utiliser")
+    args = ap.parse_args()
+    run(args.data)
 
 
 if __name__ == "__main__":
