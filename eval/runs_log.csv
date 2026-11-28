@@ -16,3 +16,7 @@ date,commit,modele,version,temperature,jeu_de_test,metrique,valeur,remarque
 2026-11-25,dc3aaba,lstm,torch-2.15.0+cpu,,HDFS_v1_sample300k,pr_auc,0.2318,seed=42; epochs=30; seuil_val=0.9990; max_len=249; val_auc=0.5115; n_test=4669; anormaux_test=244
 2026-11-25,,agent,regles,0,HDFS_v1_sample300k,citations_valides_pct,100.0,block=blk_-1038756802570987307; cites=3; invalides=[]
 2026-11-25,,agent,qwen2.5:1.5b,0,HDFS_v1_sample300k,citations_valides_pct,100.0,block=blk_-1300714342485430805; cites=1; invalides=[]
+2026-11-29,953d1e2,lstm,torch-2.15.0+cpu,,HDFS_v1_full,precision,0.2744,seed=42; epochs=30; seuil_val=0.0000; max_len=298; val_auc=1.0000; n_test=115013; anormaux_test=1680
+2026-11-29,953d1e2,lstm,torch-2.15.0+cpu,,HDFS_v1_full,recall,1.0,seed=42; epochs=30; seuil_val=0.0000; max_len=298; val_auc=1.0000; n_test=115013; anormaux_test=1680
+2026-11-29,953d1e2,lstm,torch-2.15.0+cpu,,HDFS_v1_full,f1,0.4306,seed=42; epochs=30; seuil_val=0.0000; max_len=298; val_auc=1.0000; n_test=115013; anormaux_test=1680
+2026-11-29,953d1e2,lstm,torch-2.15.0+cpu,,HDFS_v1_full,pr_auc,0.9992,seed=42; epochs=30; seuil_val=0.0000; max_len=298; val_auc=1.0000; n_test=115013; anormaux_test=1680

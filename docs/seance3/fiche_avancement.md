@@ -19,7 +19,6 @@ Séance n° 3 · Date : 30 novembre – 5 décembre 2026
 
 ## 6. Non fait, et pourquoi
 
-- **Mesures A1 sur le jeu complet** : l'entraînement LSTM sur les 11,2 M lignes est en cours (données préparées, ~30 min) ; les résultats seront ajoutés au `runs_log`.
 - **Grille A3** (30 explications annotées par 2 personnes) : à faire en équipe, après la démonstration.
 - Rapport final et infra/évaluation : livrables des prochains jalons (Hajar / Ferdaous).
 
@@ -30,8 +29,9 @@ Séance n° 3 · Date : 30 novembre – 5 décembre 2026
 
 ## 8. Dernière mesure obtenue
 
-**LSTM, échantillon HDFS 300k (jeu `HDFS_v1_sample300k`, 4 669 blocs test)** :
-- **F1 = 0,3517** · Precision 0,2587 · Recall 0,5492 · PR-AUC 0,2318 (seed 42, seuil sur validation) — **supérieur à la baseline (0,2962)** ✅
+**LSTM, jeu complet HDFS v1 (11,2 M lignes, 115 013 blocs de test dont 1 680 anormaux)** :
+- **F1 = 0,4306** · Precision 0,2744 · **Rappel 1,0** · **PR-AUC 0,9992** (val AUC = 1,0000, seed 42) — **supérieur à la baseline (0,2962)** ✅
+- Échantillon 300k (même protocole) : F1 = 0,3517.
 - Agent : citations valides = **100 %** (LLM réel qwen2.5:1.5b).
 - A2 : 708,6 s / 3289,3 s / 4401,6 s sur 1M / 5M / 11,2M lignes.
 - Détail complet dans `eval/runs_log.csv`.

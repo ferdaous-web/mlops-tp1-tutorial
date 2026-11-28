@@ -41,6 +41,7 @@
 ## Mesures
 
 - Baseline IF : F1 = 0,2962 (échantillon 300k) — `eval/runs_log.csv`.
-- **LSTM : F1 = 0,3517 ≥ baseline ✅** (échantillon 300k) — `eval/runs_log.csv`.
-- Agent : citations valides = **100 %** (LLM réel) — `eval/runs_log.csv`.
+- **LSTM sample : F1 = 0,3517 ≥ baseline ✅** (échantillon 300k).
+- **LSTM jeu complet : F1 = 0,4306 · PR-AUC 0,9992 · rappel 1,0 (115 013 blocs test) ✅** — modèle dans `data/processed_full/lstm.pt`.
+- Agent : citations valides = **100 %** (LLM réel).
 - A2 : 708,6 s / 3289,3 s / 4401,6 s sur 1M / 5M / 11,2M lignes.
