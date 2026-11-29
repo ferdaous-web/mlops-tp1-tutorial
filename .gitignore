@@ -29,3 +29,10 @@ Thumbs.db
 .vscode/
 .idea/
 data/processed_*
+
+docs/rapport/*.aux
+docs/rapport/*.log
+docs/rapport/*.out
+docs/rapport/*.toc
+docs/rapport/*.lof
+
