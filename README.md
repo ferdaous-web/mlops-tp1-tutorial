@@ -51,6 +51,7 @@ python src/deep_model.py         # LSTM sur les séquences (F1 0,3517 > baseline
 python src/agent.py              # agent d'explication + vérificateur de citations (Ollama)
 python src/agent.py --no-llm     # même chose sans LLM (explication par règles)
 python src/a2.py                 # A2 : temps Spark sur 3 volumes (1M/5M/11M)
+python src/a3.py                 # A3 : grille de 30 explications (eval/a3_grille.md)
 ```
 
 Sous Windows, avec le venv du dépôt : `.venv\Scripts\python.exe src\main.py`.
@@ -84,7 +85,13 @@ Le protocole est décrit dans `eval/protocole.md`. Chaque exécution est notée 
 | Notre système (LSTM) | F1 | **0,3517** (PR-AUC 0,2318) — F1 ≥ baseline ✅ | HDFS échantillon 300k (sprint 3) |
 | Notre système (LSTM, jeu complet) | F1 | **0,4306** (PR-AUC 0,9992, rappel 1,0) | HDFS v1 complet, 115 013 blocs test (sprint 3) |
 | Agent d'explication | Citations valides | 100 % (LLM qwen2.5:1.5b) | blocs anormaux du test |
+| Grille A3 (30 explications) | Citations valides | **100 %** (144 citations, 0 invalide) | `eval/a3_grille.md` |
 | Temps Spark (A2) | secondes | 1M = 708,6 · 5M = 3289,3 · 11M = 4401,6 | HDFS v1 complet |
+
+## Rapport
+
+Rapport complet (LaTeX + PDF) : [`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf)
+(source : `docs/rapport/rapport.tex`, figures : `python docs/rapport/figs.py`).
 
 ## Limites, sécurité et éthique
 

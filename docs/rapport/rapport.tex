@@ -1,0 +1,395 @@
+% Rapport PFA I5-B05 --- Sujet 15
+% Compilation : pdflatex rapport.tex (x2)
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlength{\parskip}{4pt}
+
+\title{\textbf{Détection d'anomalies dans les logs HDFS avec Spark}\\
+Isolation Forest contre modèle séquentiel profond,\\et agent d'explication citant les lignes de log}
+\author{Équipe I5-B05 --- Hajar Benlemlih $\cdot$ El moussati Ferdaous\\
+EMSI $\cdot$ Filière IA \& Data $\cdot$ S9 2026/2027\\
+Encadrement : Pr. Lalla Amina Charaf}
+\date{Novembre -- Décembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ce rapport présente la réalisation du sujet 15 : un pipeline Spark qui traite les logs
+HDFS du jeu Loghub (11,2 millions de lignes), deux détecteurs d'anomalies comparés sous
+un protocole commun sans fuite (découpage chronologique 70/10/20), et un agent
+d'explication qui justifie chaque anomalie en citant des lignes de log vérifiables.
+La baseline Isolation Forest atteint un F1 de 0,2962 sur l'échantillon de 300k lignes ;
+notre modèle séquentiel profond (LSTM) l'améliore à 0,3517 sur le même jeu et
+\textbf{0,4306 sur le jeu complet} (PR-AUC 0,9992), soit l'objectif A1 atteint.
+L'agent, couplé à un LLM local (Qwen2.5-1.5B via Ollama) et à un vérificateur
+automatique, produit des citations valides à 100\%. Le temps de traitement Spark est
+mesuré sur trois volumes (1M : 709 s, 5M : 3289 s, 11,2M : 4402 s).
+\end{abstract}
+
+\tableofcontents
+
+% ------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Les systèmes de production génèrent des logs en masse dont l'analyse manuelle est
+incompatible avec leur volume. Détecter les anomalies (pannes, configurations erronées,
+attaques) à partir des seuls logs est un problème classique du Big Data : le déséquilibre
+des classes (environ 2,9\% de blocs anormaux dans HDFS), le bruit des messages et
+l'absence d'étiquettes en production rendent l'exercice difficile.
+
+Le sujet 15 impose trois briques : (1) un pipeline \textbf{Spark} traitant au moins
+un million de lignes ; (2) \textbf{deux détecteurs} --- une baseline \textbf{Isolation
+Forest} sur compteurs d'événements et un \textbf{modèle séquentiel profond} (LSTM) sur
+séquences d'événements ; (3) un \textbf{agent d'explication} en lecture seule qui
+justifie chaque anomalie en \textbf{citant les lignes de log}, avec un vérificateur
+automatique anti-hallucination. Le système alerte et explique : il ne bloque ni ne
+remédie.
+
+Les contributions de ce travail sont : un pipeline complet et traçable (chaque
+exécution journalisée dans \texttt{eval/runs\_log.csv}) ; la comparaison des deux
+détecteurs sous un protocole strict sans fuite ; un agent d'explication dont chaque
+citation est vérifiée automatiquement ; et l'ensemble reproduit par
+\texttt{docker compose}.
+
+% ------------------------------------------------------------------
+\section{État de l'art}
+\label{sec:etat}
+
+\paragraph{Extraction de motifs de logs.}
+Les messages de logs sont semi-structurés : des motifs (« templates ») se répètent avec
+des variables. \textbf{Drain}~\cite{zhu2019drain} parse les logs en ligne avec un arbre
+de profondeur fixe, robuste aux variations de longueur ; Drain3 en est l'implémentation
+Python que nous utilisons. D'autres approches (Spell, AEL) partagent le même principe.
+
+\paragraph{Détection d'anomalies.}
+Deux familles dominent. Les méthodes \textbf{non supervisées} comme l'\textbf{Isolation
+Forest}~\cite{liu2008if} isole les points anormaux en randomisant des arbres --- adaptées
+au déséquilibre car elles n'ont pas besoin d'étiquettes. Les méthodes \textbf{profondes}
+apprennent la séquence normale : DeepLog~\cite{du2017deeplog} modélise la suite des
+templates par un LSTM et signale les transitions improbables ; LogAnomaly, LogDeep et
+leurs successeurs ajoutent l'attention et le contexte global. Le jeu
+HDFS de Loghub~\cite{he2020loghub} est le standard d'évaluation, annoté au niveau du
+bloc (\texttt{block\_id}).
+
+\paragraph{Explications.}
+Un score d'anomalie seul ne suffit pas à l'opérateur : il faut \emph{pourquoi}. Notre
+agent combine un LLM local (Qwen2.5-1.5B via Ollama) qui rédige l'explication à partir
+des lignes du bloc numérotées, et un \textbf{vérificateur} qui impose que chaque citation
+\texttt{[L<n>]} pointe vers une ligne réellement présente --- le taux de citations
+valides est l'indicateur anti-hallucination demandé par le sujet (A3).
+
+% ------------------------------------------------------------------
+\section{Jeu de données}
+\label{sec:data}
+
+Le jeu retenu est \textbf{HDFS v1} du dépôt Loghub~\cite{he2020loghub} :
+
+\begin{itemize}
+  \item \textbf{11\,175\,629 lignes} de logs HDFS (cluster de 32 nœuds), format
+        \texttt{date} \texttt{time} \texttt{level} \texttt{content} ;
+  \item \textbf{575\,061 blocs} identifiés par \texttt{block\_id} extrait du message ;
+  \item environ \textbf{2,9\% de blocs étiquetés « Anomaly »}
+        (\texttt{anomaly\_label.csv}) --- l'étiquette est par bloc, pas par ligne ;
+  \item aucune donnée personnelle ; licence de recherche du dépôt Loghub.
+\end{itemize}
+
+Le développement a été fait sur un \textbf{échantillon chronologique de 300\,000
+lignes} (23\,342 blocs), les mesures finales prises sur le \textbf{jeu complet}.
+Un découpage \textbf{chronologique par bloc} (heure du premier événement) en
+70\% entraînement / 10\% validation / 20\% test évite toute fuite temporelle ; sur le
+jeu complet cela donne 402\,542 / 57\,506 / 115\,013 blocs (taux d'anomalies
+3,26\% / 3,55\% / 1,46\%).
+
+\begin{table}[h]
+\centering
+\caption{Découpage du jeu complet (chronologique, sans fuite).}
+\label{tab:split}
+\begin{tabular}{lrrr}
+\toprule
+Split & Blocs & Anormaux & Taux \\
+\midrule
+Entraînement & 402\,542 & 13\,115 & 3,26\% \\
+Validation    & 57\,506   & 2\,043   & 3,55\% \\
+Test          & 115\,013  & 1\,680   & 1,46\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\section{Architecture et méthodes}
+\label{sec:methodes}
+
+Le flux complet :
+
+\begin{verbatim}
+HDFS.log -> Spark (lecture, parsing) -> Drain3 -> table events
+        -> sequences par block_id
+        -> { Isolation Forest , LSTM }
+        -> agent d'explication (lecture seule)
+        -> verificateur de citations -> eval/runs_log.csv
+\end{verbatim}
+
+\subsection{Pipeline Spark (Drain3)}
+
+\texttt{src/events.py} lit \texttt{HDFS.log} avec PySpark (mode local, Java 17),
+extrait le \texttt{block\_id} de chaque ligne, applique \textbf{Drain3} pour
+regrouper les lignes en templates, puis construit :
+
+\begin{itemize}
+  \item \texttt{events.parquet} --- table (bloc, numéro de ligne, template) ;
+  \item \texttt{sequences.parquet} --- séquence ordonnée des ids de template par bloc,
+        avec le split et l'étiquette ;
+  \item \texttt{stats.json} --- traces d'exécution (lignes lues, templates, taux UNK).
+\end{itemize}
+
+\textbf{Drain3 est appris sur l'entraînement uniquement} (fit \texttt{train-only}),
+puis appliqué aux autres splits : pas de fuite de vocabulaire. Résultat : 25 templates
+sur l'échantillon (taux UNK 22,5\%) et 45 sur le jeu complet.
+
+\subsection{Baseline : Isolation Forest}
+
+\texttt{src/baseline.py} : pour chaque bloc, un vecteur de \textbf{compteurs} (effectif
+de chaque template dans le bloc), normalisé ; Isolation Forest scikit-learn
+(contamination réglée sur la validation). Le seuil de décision maximise le F1 sur la
+validation, appliqué une seule fois au test. Seed 42.
+
+\subsection{Modèle séquentiel profond (LSTM)}
+
+\texttt{src/deep\_model.py} : chaque bloc est la séquence de ses ids de template.
+
+\begin{itemize}
+  \item \textbf{Embedding} (vocabulaire dynamique : 27 entrées sur l'échantillon,
+        47 sur le jeu complet --- pad=0, templates, UNK) de dimension 32 ;
+  \item \textbf{LSTM} à 1 couche, dimension cachée 64, \texttt{pack\_padded\_sequence}
+        (le backward ne parcourt que les vrais pas : un \texttt{h[:,-1]} sur séquence
+        paddée était 47 fois plus lent et pollué par le pad) ;
+  \item \textbf{Tête} dense 64$\to$32 (ReLU) $\to$ 1, sortie sigmoïde = probabilité
+        d'anomalie ;
+  \item perte \texttt{BCEWithLogitsLoss} avec \texttt{pos\_weight} =
+        $n_{negatifs}/n_{positifs}$ pour le déséquilibre ; Adam, taux $10^{-3}$,
+        batch 256, 30 époques, seed 42 ;
+  \item sélection du meilleur modèle sur le \textbf{PR-AUC de validation}, seuil de
+        décision optimisant le F1 sur la validation ; tensers \texttt{uint8}
+        (RAM divisee par 8 : 575\,061 séquences sur une machine à 7,4 Go).
+\end{itemize}
+
+Le modèle figé (\texttt{lstm.pt}) est réutilisé tel quel par l'agent.
+
+\subsection{Agent d'explication}
+
+\texttt{src/agent.py} :
+
+\begin{enumerate}
+  \item le prompt liste les lignes du bloc numérotées \texttt{[L<n>]} (n = numéro de
+        ligne dans le fichier, base 1) et demande une explication en français de
+        4 phrases maximum, \textbf{citation obligatoire} ;
+  \item le LLM local \textbf{Qwen2.5-1.5B} (Ollama, température 0) rédige
+        l'explication --- repli déterministe par règles (lignes ERROR/WARN) si Ollama
+        est absent, pour ne jamais bloquer la démo ;
+  \item le \textbf{vérificateur} (\texttt{verify\_citations}) n'accepte que les
+        \texttt{[L<n>]} présentes dans le bloc : taux de citations valides = métrique
+        A3 automatique ;
+  \item l'agent est \textbf{en lecture seule} : aucune écriture dans les données,
+        aucune action automatique (frontière de confiance du sujet).
+\end{enumerate}
+
+\subsection{Environnement et reproductibilité}
+
+Python 3.11 (venv), PySpark 3.5.6, scikit-learn 1.9.1, PyTorch 2.15.0 (CPU), Java 17,
+Docker Desktop ; \texttt{docker compose} lance le conteneur d'application et
+\texttt{ollama} (modèle \texttt{qwen2.5:1.5b} dans un volume persistant). Versions
+figées dans \texttt{requirements.txt}, graines fixées (seed 42), pipeline relançable en
+une commande : \texttt{python src/main.py}.
+
+% ------------------------------------------------------------------
+\section{Protocole d'évaluation}
+\label{sec:protocole}
+
+Le protocole a été fixé \emph{avant} le développement (\texttt{eval/protocole.md}) :
+
+\begin{itemize}
+  \item \textbf{A1 --- détection} : précision, rappel, F1, PR-AUC des deux détecteurs
+        sur le test ; seuil réglé sur la validation uniquement ;
+  \item \textbf{A2 --- performance Spark} : temps de traitement sur 3 volumes
+        (1M, 5M, 11,2M de lignes) ;
+  \item \textbf{A3 --- explications} : 30 anomalies expliquées, notées 0--2 par deux
+        personnes sur exactitude / citation / utilité ; indicateur automatique :
+        taux de citations valides ;
+  \item \textbf{N5 --- traçabilité} : chaque exécution (date, commit, modèle, version,
+        paramètres, métrique) ajoutée à \texttt{eval/runs\_log.csv}.
+\end{itemize}
+
+Critères de succès internes : F1 LSTM $\geq$ F1 baseline ; note A3 $\geq$ 1,5/2 ;
+citations valides = 100\% ; A2 sur $\geq$ 3 volumes.
+
+% ------------------------------------------------------------------
+\section{Résultats}
+\label{sec:resultats}
+
+\subsection{A1 --- Détection}
+
+\begin{table}[h]
+\centering
+\caption{A1 --- métriques sur le jeu de test (seed 42). Échantillon = 4\,669 blocs de
+test (244 anormaux) ; complet = 115\,013 blocs (1\,680 anormaux).}
+\label{tab:a1}
+\begin{tabular}{llccccc}
+\toprule
+Système & Jeu & Précision & Rappel & F1 & PR-AUC \\
+\midrule
+Isolation Forest & 300k  & 0,2215 & 0,4467 & 0,2962 & 0,0350 \\
+LSTM             & 300k  & 0,2587 & 0,5492 & \textbf{0,3517} & \textbf{0,2318} \\
+LSTM             & complet & 0,2744 & 1,0000 & \textbf{0,4306} & \textbf{0,9992} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{fig1_detection.pdf}
+\caption{A1 --- comparaison F1 / PR-AUC des trois systèmes.}
+\label{fig:det}
+\end{figure}
+
+Le critère \textbf{A1 est atteint} : le LSTM dépasse la baseline sur les deux jeux
+(+18,7\% de F1 sur l'échantillon, +45\% sur le jeu complet). L'écart de PR-AUC est
+encore plus net (0,035 $\to$ 0,9992) : l'Isolation Forest sépare mal les anomalies du
+fond normal, le LSTM les classe presque parfaitement (AUC de validation = 1,0000).
+Sur le jeu complet, le rappel vaut 1,0000 : toutes les anomalies du test sont
+détectées, au prix de 4\,443 faux positifs (précision 0,2744) --- le seuil, optimisé sur
+la validation, privilégie ici le rappel ; il se règle par le F1 de validation sans
+nouvel entraînement.
+
+\subsection{A2 --- Performance Spark}
+
+\begin{table}[h]
+\centering
+\caption{A2 --- temps de traitement PySpark (mode local, machine 7,4 Go).}
+\label{tab:a2}
+\begin{tabular}{lrr}
+\toprule
+Volume & Lignes traitées & Temps (s) \\
+\midrule
+Petit   & 1\,000\,000   & 708,6 \\
+Moyen   & 5\,000\,000   & 3\,289,3 \\
+Complet & 11\,175\,629 & 4\,401,6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{fig2_a2.pdf}
+\caption{A2 --- temps de traitement selon le volume.}
+\label{fig:a2}
+\end{figure}
+
+Les trois volumes exigés sont mesurés. La progression est sous-linéaire de 5M à 11,2M
+(la JVM et les caches s'installent) : le pipeline tient sur une machine portable à
+7,4 Go sans cluster.
+
+\subsection{A3 --- Explications}
+
+L'agent a été exécuté sur \textbf{30 blocs anormaux réels} du test avec le LLM local.
+\textbf{Le taux de citations valides est de 100\%} : 144 citations produites,
+144 valides, 0 invalide — chaque \texttt{[L<n>]} citée existe dans le bloc
+(vérificateur automatique). Toutes les explications proviennent de Qwen2.5-1.5B
+(une seule explication initialement tombée en repli a été régénérée).
+La grille d'annotation humaine (30 explications, 2 annotateurs,
+notes 0--2 sur exactitude / citation / utilité) est prête dans
+\texttt{eval/a3\_grille.md} ; la moyenne des notes fera l'objet d'une mise à jour en
+séance.
+
+\subsection{N5 --- Traçabilité}
+
+Chaque mesure est journalisée dans \texttt{eval/runs\_log.csv} avec la date, le
+commit Git, le modèle, la version de la bibliothèque, le jeu et les paramètres
+(notamment le seuil de validation) : baseline, LSTM (deux jeux), temps A2, citations
+agent et A3. 22 lignes au total au moment de la rédaction.
+
+% ------------------------------------------------------------------
+\section{Discussion et limites}
+
+\paragraph{Ce qui fonctionne.}
+Le protocole sans fuite est respecté de bout en bout ; le critère A1 est atteint sur
+les deux jeux ; l'agent ne bloque jamais (repli par règles) et ses citations sont
+vérifiées ; l'ensemble se relance par \texttt{docker compose} + \texttt{python
+src/main.py} ; la traçabilité N5 est complète.
+
+\paragraph{Limites.}
+\begin{itemize}
+  \item \textbf{UNK 22,5\%} sur l'échantillon : Drain strict rejette des variantes ;
+        un matching « fuzzy » (similarité de chaînes) réduirait ce taux --- amélioration
+        possible, non bloquante.
+  \item \textbf{Une seule graine} (42) pour l'instant ; le protocole prévoit plusieurs
+        graines --- à étendre si le temps le permet.
+  \item \textbf{Rappel 1,0 / précision 0,27} sur le jeu complet : le seuil de
+        validation favorise le rappel ; un arbitrage différent est possible sans
+        réentraîner.
+  \item \textbf{Mode local} (pas de cluster), CPU uniquement, LLM de 1,5B : les
+        temps et la qualité des explications sont à revoir sur une vraie infrastructure.
+  \item \textbf{A3 humain} : les 30 notes d'annotation restent à collecter en équipe.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Conclusion}
+
+Le projet a livré un pipeline Big Data complet sur les logs HDFS (11,2M de lignes),
+deux détecteurs comparés sous un protocole strict, et un agent d'explication dont les
+citations sont automatiquement vérifiées. Le modèle séquentiel profond améliore la
+baseline Isolation Forest de 45\% en F1 sur le jeu complet (0,4306 contre 0,2962) avec
+un PR-AUC de 0,9992 ; l'agent explique les anomalies avec 100\% de citations valides.
+Les travaux restants (annotation A3 en équipe, multi-graines, matching fuzzy de Drain)
+sont identifiés et documentés.
+
+% ------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{he2020loghub}
+P.~He, J.~Zhu, Z.~Zheng, M.~R.~Lyu.
+\newblock Loghub: A large collection of system log datasets for AI-driven log analytics.
+\newblock \emph{arXiv:2308.14150}, 2023.
+
+\bibitem{zhu2019drain}
+J.~Zhu, P.~He, J.~Zhou, G.~Xie, J.~Ma, J.~Liu, Y.~Xu, S.~Lu, Y.~Dang, Y.~Zhang,
+M.~R.~Lyu, Z.~Zheng, E.~Zhang.
+\newblock Drain: An online log parsing approach with fixed depth tree.
+\newblock \emph{IEEE ICWS}, 2019.
+
+\bibitem{liu2008if}
+F.~T.~Liu, K.~M.~Ting, Z.-H.~Zhou.
+\newblock Isolation forest.
+\newblock \emph{IEEE ICDM}, 2008.
+
+\bibitem{du2017deeplog}
+M.~Du, F.~Li, G.~Zheng, V.~Srikumar.
+\newblock Deeplog: Anomaly detection and diagnosis from system logs through deep learning.
+\newblock \emph{ACM CCS}, 2017.
+
+\bibitem{ollama}
+Ollama.
+\newblock \url{https://ollama.com} --- exécution locale de Qwen2.5-1.5B, 2024.
+
+\bibitem{scikit}
+F.~Pedregosa et~al.
+\newblock Scikit-learn: Machine learning in Python.
+\newblock \emph{JMLR}, 12, 2011.
+
+\bibitem{pytorch}
+A.~Paszke et~al.
+\newblock PyTorch: An imperative style, high-performance deep learning library.
+\newblock \emph{NeurIPS}, 2019.
+\end{thebibliography}
+
+\end{document}

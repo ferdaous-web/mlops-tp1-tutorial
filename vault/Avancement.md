@@ -45,3 +45,5 @@
 - **LSTM jeu complet : F1 = 0,4306 · PR-AUC 0,9992 · rappel 1,0 (115 013 blocs test) ✅** — modèle dans `data/processed_full/lstm.pt`.
 - Agent : citations valides = **100 %** (LLM réel).
 - A2 : 708,6 s / 3289,3 s / 4401,6 s sur 1M / 5M / 11,2M lignes.
+- **Rapport LaTeX → PDF** : `docs/rapport/rapport.pdf` (7 pages, figures A1/A2).
+- **Grille A3** : 30 explications générées dans `eval/a3_grille.md` — citations **100 %** (144 cites, 0 invalide, tout Qwen) ; annotation humaine en séance.

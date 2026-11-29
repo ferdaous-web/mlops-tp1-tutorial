@@ -19,8 +19,8 @@ Séance n° 3 · Date : 30 novembre – 5 décembre 2026
 
 ## 6. Non fait, et pourquoi
 
-- **Grille A3** (30 explications annotées par 2 personnes) : à faire en équipe, après la démonstration.
-- Rapport final et infra/évaluation : livrables des prochains jalons (Hajar / Ferdaous).
+- **Annotations A3** : grille des 30 explications prête (`eval/a3_grille.md`), citations vérifiées à **100 %** (144 citations, 0 invalide) ; les notes humaines (2 annotateurs, 0–2) se prennent en séance.
+- Rapport final : brouillon LaTeX/PDF disponible (`docs/rapport/rapport.pdf`), à finaliser après les notes A3.
 
 ## 7. Point de blocage
 
