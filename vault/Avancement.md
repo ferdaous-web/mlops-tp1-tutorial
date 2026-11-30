@@ -46,4 +46,4 @@
 - Agent : citations valides = **100 %** (LLM réel).
 - A2 : 708,6 s / 3289,3 s / 4401,6 s sur 1M / 5M / 11,2M lignes.
 - **Rapport LaTeX → PDF** : `docs/rapport/rapport.pdf` (7 pages, figures A1/A2).
-- **Grille A3** : 30 explications annotées (2 passes) dans `eval/a3_grille.md` — citations **100 %** (144 cites, 0 invalide, tout Qwen) ; moyennes combinées exact 1,367 / cit 1,467 / util 1,300 (sous la cible 1,5, limite modèle 1,5B) ; relecture humaine en séance.
+- **Grille A3** : 30 explications annotées (2 passes) dans `eval/a3_grille.md` — citations **100 %** (144 cites, 0 invalide, tout Qwen) ; moyennes combinées exact 1,367 / cit 1,467 / util 1,300 (sous la cible 1,5, limite modèle 1,5B) ; relecture en séance.

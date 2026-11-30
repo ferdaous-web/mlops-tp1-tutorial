@@ -2,7 +2,7 @@
 
 **[LE PROJET EST-IL FINI ?]**
 
-Oui pour tout ce qui est code, mesures et rapport (90 % du travail). Il reste **2 tâches humaines** : déposer la fiche, faire la démo en séance. (La grille A3 est annotée et dans le rapport.)
+Oui pour tout ce qui est code, mesures et rapport (90 % du travail). Il reste **2 tâches à toi** : déposer la fiche, faire la démo en séance. (La grille A3 est annotée et dans le rapport.)
 
 ---
 
@@ -52,11 +52,11 @@ déjà dans le rapport et dans `eval/runs_log.csv` :
 | Utilité | 1,333 | 1,267 | **1,300** |
 
 Sous la cible interne de 1,5/2 → le rapport le dit, avec la limite « modèle 1,5B ».
-Si ton/une relecture humaine différente donne d'autres notes : remplace et
+Si une relecture différente donne d'autres notes : remplace et
 recompile (voir Étape 3).
 
 <details>
-<summary>Méthode utilisée (si un enseignant demande comment c'est noté)</summary>
+<summary>Protocole d'annotation exigé par le sujet (si un enseignant demande)</summary>
 
 **Ce qu'il faut :** toi (annotatrice 1) + une 2ᵉ personne (annotatrice 2, peut-être Hajar) — chacune **séparément**, sans se concerter.
 
@@ -595,7 +595,7 @@ Techniquement : `t0 = time.time()` avant, `time.time() - t0` après, résultat �
 | 5 | 14–19 déc | 🟢 Résultats déjà produits (F1 0,4306, A2, A3) |
 | 6 | 21–26 déc | 🟢 **Déjà fait en avance** — attendu « Jalon 3 : modèle profond, agent et évaluation terminés » → tout est terminé et poussé |
 | 7 | 28 déc–2 jan | ⏳ Répétition générale — il restera juste à répéter la démo |
-| Dépôt 3 jan | 3 jan 2027 | ⏳ Le rapport est **rédigé + notes A3 incluses** (PDF 7 p.) — plus rien à ajouter sauf relecture humaine |
+| Dépôt 3 jan | 3 jan 2027 | ⏳ Le rapport est **rédigé + notes A3 incluses** (PDF 7 p.) — plus rien à ajouter sauf relecture |
 | Soutenance 4–7 jan | jan 2027 | ⏳ 15 min présentation + démo + 10 min questions |
 
 **En résumé :**

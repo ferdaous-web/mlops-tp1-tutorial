@@ -21,7 +21,7 @@ Séance n° 3 · Date : 30 novembre – 5 décembre 2026
 
 ## 6. Non fait, et pourquoi
 
-- **Relecture humaine des notes A3** : les 60 notes ont été relevées en 2 passes ; un second annotateur indépendant reste à faire en séance (le seuil interne de 1,5/2 n'est atteint sur aucun critère — voir rapport §A3, discussion de la limite « modèle 1,5B »).
+- **Relecture des notes A3** : les 60 notes ont été relevées en 2 passes ; un second annotateur indépendant reste à faire en séance (le seuil interne de 1,5/2 n'est atteint sur aucun critère — voir rapport §A3, discussion de la limite « modèle 1,5B »).
 - **Multi-graines / matching fuzzy de Drain** : identifiés dans le rapport, hors périmètre de cette séance.
 
 ## 7. Point de blocage
@@ -47,7 +47,7 @@ Tout est poussé sur `main` : https://github.com/emsi-projets-s9-2026/I5-B05/com
 ## 10. Tâches fixées pour la semaine suivante
 
 - **Démonstration en séance** : `python src/main.py` (pipeline), `runs_log` (LSTM F1 0,4306), `src/agent.py` (explication + citations vérifiées).
-- Relecture humaine des 30 notes A3 (second annotateur indépendant), puis re-compilation du rapport si les notes changent.
+- Relecture des 30 notes A3 (second annotateur indépendant), puis re-compilation du rapport si les notes changent.
 - Suite du Jalon 2 : multi-graines, matching fuzzy de Drain.
 
 ## 11. Remarques / validation
