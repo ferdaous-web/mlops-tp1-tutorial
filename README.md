@@ -89,6 +89,12 @@ Le protocole est décrit dans `eval/protocole.md`. Chaque exécution est notée 
 | Grille A3 — notes (2 passes) | moyennes /2 | exact 1,367 · cit 1,467 · util 1,300 | `eval/a3_grille.md`, `eval/runs_log.csv` |
 | Temps Spark (A2) | secondes | 1M = 708,6 · 5M = 3289,3 · 11M = 4401,6 | HDFS v1 complet |
 
+## Page web de démonstration
+
+[`docs/index.html`](docs/index.html) — page statique autonome (double-clic, aucune installation) :
+pipeline illustré, graphiques de résultats, liste des 30 anomalies avec explications et citations.
+Régénérer après changement de données : `python src/build_site.py`.
+
 ## Rapport
 
 Rapport complet (LaTeX + PDF) : [`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf)

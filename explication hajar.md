@@ -142,7 +142,10 @@ python src\agent.py
 
 4. **Montre la grille** : ouvre `eval\a3_grille.md` (30 explications annotées, moyennes en bas des 3 colonnes)
 5. **Montre le rapport** : `docs\rapport\rapport.pdf`
-6. Si Ollama lag : `python src\agent.py --no-llm` (mode règles, instantané)
+6. **Montre la page web** (le plus visuel pour l'enseignant) : double-clique sur `docs\index.html`
+   → pipeline illustré, graphiques de résultats, liste des 30 anomalies, clique sur une ligne = l'explication
+   avec ses citations surlignées. Régénérée par `python src\build_site.py`.
+7. Si Ollama lag : `python src\agent.py --no-llm` (mode règles, instantané)
 
 ---
 
@@ -150,7 +153,7 @@ python src\agent.py
 
 Si tu veux des slides : dire « fais les slides », un PDF de présentation sera généré à partir du rapport.
 
-**Résumé : le code est fini. Il reste : 1 Forms à déposer, 30 notes à donner à 2, 1 phrase à changer dans le rapport, 1 démo à lancer.**
+**Résumé : le code est fini. Il reste : 1 Forms à déposer, 1 démo à lancer (relecture A3 en séance si le temps le permet).**
 
 ---
 
