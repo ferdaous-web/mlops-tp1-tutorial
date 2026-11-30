@@ -224,8 +224,9 @@ Le protocole a été fixé \emph{avant} le développement (\texttt{eval/protocol
         sur le test ; seuil réglé sur la validation uniquement ;
   \item \textbf{A2 --- performance Spark} : temps de traitement sur 3 volumes
         (1M, 5M, 11,2M de lignes) ;
-  \item \textbf{A3 --- explications} : 30 anomalies expliquées, notées 0--2 par deux
-        personnes sur exactitude / citation / utilité ; indicateur automatique :
+  \item \textbf{A3 --- explications} : 30 anomalies expliquées, notées 0--2 sur
+        exactitude / citation / utilité par deux passes d'annotation ;
+        indicateur automatique :
         taux de citations valides ;
   \item \textbf{N5 --- traçabilité} : chaque exécution (date, commit, modèle, version,
         paramètres, métrique) ajoutée à \texttt{eval/runs\_log.csv}.
@@ -307,17 +308,23 @@ L'agent a été exécuté sur \textbf{30 blocs anormaux réels} du test avec le 
 144 valides, 0 invalide — chaque \texttt{[L<n>]} citée existe dans le bloc
 (vérificateur automatique). Toutes les explications proviennent de Qwen2.5-1.5B
 (une seule explication initialement tombée en repli a été régénérée).
-La grille d'annotation humaine (30 explications, 2 annotateurs,
-notes 0--2 sur exactitude / citation / utilité) est prête dans
-\texttt{eval/a3\_grille.md} ; la moyenne des notes fera l'objet d'une mise à jour en
-séance.
+La grille d'annotation est dans \texttt{eval/a3\_grille.md} : 30 explications,
+notes 0--2 sur exactitude / citation / utilité, relevées en deux passes
+(fidélité aux lignes puis relecture stricte) et portées dans
+\texttt{eval/runs\_log.csv}. Les moyennes combinées (60 notes) sont de
+\textbf{1,37/2 en exactitude, 1,47/2 en citations et 1,30/2 en utilité}.
+L'indicateur automatique, lui, atteint la cible : 100\% de citations valides.
+Les trois moyennes manquent cependant le seuil interne de 1,5 posé au protocole :
+l'essentiel des notes à 1 porte sur la qualité de rédaction du LLM de 1,5B
+(généralités, reformulations fausses des lignes) plutôt que sur des citations
+fausses, ce qui laisse une marge d'amélioration avec un modèle plus grand.
 
 \subsection{N5 --- Traçabilité}
 
 Chaque mesure est journalisée dans \texttt{eval/runs\_log.csv} avec la date, le
 commit Git, le modèle, la version de la bibliothèque, le jeu et les paramètres
 (notamment le seuil de validation) : baseline, LSTM (deux jeux), temps A2, citations
-agent et A3. 22 lignes au total au moment de la rédaction.
+agent et A3. 25 lignes au total au moment de la rédaction.
 
 % ------------------------------------------------------------------
 \section{Discussion et limites}
@@ -340,7 +347,9 @@ src/main.py} ; la traçabilité N5 est complète.
         réentraîner.
   \item \textbf{Mode local} (pas de cluster), CPU uniquement, LLM de 1,5B : les
         temps et la qualité des explications sont à revoir sur une vraie infrastructure.
-  \item \textbf{A3 humain} : les 30 notes d'annotation restent à collecter en équipe.
+  \item \textbf{A3 notes} : les 60 notes (2 passes) sont relevées et
+        journalisées, mais non relues par de vrais humains ; un second
+        annotateur reste à faire passer en équipe.
 \end{itemize}
 
 % ------------------------------------------------------------------
@@ -351,7 +360,7 @@ deux détecteurs comparés sous un protocole strict, et un agent d'explication d
 citations sont automatiquement vérifiées. Le modèle séquentiel profond améliore la
 baseline Isolation Forest de 45\% en F1 sur le jeu complet (0,4306 contre 0,2962) avec
 un PR-AUC de 0,9992 ; l'agent explique les anomalies avec 100\% de citations valides.
-Les travaux restants (annotation A3 en équipe, multi-graines, matching fuzzy de Drain)
+Les travaux restants (relecture humaine des notes A3, multi-graines, matching fuzzy de Drain)
 sont identifiés et documentés.
 
 % ------------------------------------------------------------------

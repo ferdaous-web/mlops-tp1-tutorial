@@ -21,3 +21,6 @@ date,commit,modele,version,temperature,jeu_de_test,metrique,valeur,remarque
 2026-11-29,953d1e2,lstm,torch-2.15.0+cpu,,HDFS_v1_full,f1,0.4306,seed=42; epochs=30; seuil_val=0.0000; max_len=298; val_auc=1.0000; n_test=115013; anormaux_test=1680
 2026-11-29,953d1e2,lstm,torch-2.15.0+cpu,,HDFS_v1_full,pr_auc,0.9992,seed=42; epochs=30; seuil_val=0.0000; max_len=298; val_auc=1.0000; n_test=115013; anormaux_test=1680
 2026-11-29,,a3,qwen2.5:1.5b,0,HDFS_v1_sample300k,citations_valides_pct,100.0,n=30; cites=144; invalides=0
+2026-11-30,,a3,annotation_2passes,,HDFS_v1_sample300k,note_exactitude_moy,1.367,n=30; 2 passes (passe1/passe2); A1=1.433; A2=1.300
+2026-11-30,,a3,annotation_2passes,,HDFS_v1_sample300k,note_citations_moy,1.467,n=30; 2 passes (passe1/passe2); A1=1.500; A2=1.433
+2026-11-30,,a3,annotation_2passes,,HDFS_v1_sample300k,note_utilite_moy,1.3,n=30; 2 passes (passe1/passe2); A1=1.333; A2=1.267

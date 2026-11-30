@@ -86,6 +86,7 @@ Le protocole est décrit dans `eval/protocole.md`. Chaque exécution est notée 
 | Notre système (LSTM, jeu complet) | F1 | **0,4306** (PR-AUC 0,9992, rappel 1,0) | HDFS v1 complet, 115 013 blocs test (sprint 3) |
 | Agent d'explication | Citations valides | 100 % (LLM qwen2.5:1.5b) | blocs anormaux du test |
 | Grille A3 (30 explications) | Citations valides | **100 %** (144 citations, 0 invalide) | `eval/a3_grille.md` |
+| Grille A3 — notes (2 passes) | moyennes /2 | exact 1,367 · cit 1,467 · util 1,300 | `eval/a3_grille.md`, `eval/runs_log.csv` |
 | Temps Spark (A2) | secondes | 1M = 708,6 · 5M = 3289,3 · 11M = 4401,6 | HDFS v1 complet |
 
 ## Rapport

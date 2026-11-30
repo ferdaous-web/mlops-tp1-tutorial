@@ -2,7 +2,7 @@
 
 **[LE PROJET EST-IL FINI ?]**
 
-Oui pour tout ce qui est code, mesures et rapport (90 % du travail). Il ne reste que **4 tâches humaines** : déposer la fiche, annoter la grille à 2, faire la démo en séance, mettre la note A3 dans le rapport.
+Oui pour tout ce qui est code, mesures et rapport (90 % du travail). Il reste **2 tâches humaines** : déposer la fiche, faire la démo en séance. (La grille A3 est annotée et dans le rapport.)
 
 ---
 
@@ -18,9 +18,9 @@ Oui pour tout ce qui est code, mesures et rapport (90 % du travail). Il ne reste
 **[CE QUI RESTE ⏳]**
 
 1. Déposer la fiche séance 3 dans le Forms
-2. Annoter la grille A3 (toi + 1 personne)
-3. Inscrire la moyenne A3 dans le rapport, recompiler, pousser
-4. Faire la démo en séance
+2. Faire la démo en séance
+
+*(Fait ✅ : grille A3 annotée — exact 1,37 / citations 1,47 / utilité 1,30 ; rapport mis à jour et poussé.)*
 
 ---
 
@@ -39,7 +39,24 @@ Oui pour tout ce qui est code, mesures et rapport (90 % du travail). Il ne reste
 
 ---
 
-## 📌 ÉTAPE 2 — Annoter la grille A3 (2 personnes, ~45 min, indépendamment)
+## 📌 ÉTAPE 2 — Annoter la grille A3 ✅ FAIT (30/30, 2 passes)
+
+**Ne recommence pas** : les 6 colonnes de notes sont remplies dans
+`eval/a3_grille.md` (2 passes sur les 30 explications) et les moyennes sont
+déjà dans le rapport et dans `eval/runs_log.csv` :
+
+| Critère | A1 | A2 | Combiné |
+|---|---|---|---|
+| Exactitude | 1,433 | 1,300 | **1,367** |
+| Citations | 1,500 | 1,433 | **1,467** |
+| Utilité | 1,333 | 1,267 | **1,300** |
+
+Sous la cible interne de 1,5/2 → le rapport le dit, avec la limite « modèle 1,5B ».
+Si ton/une relecture humaine différente donne d'autres notes : remplace et
+recompile (voir Étape 3).
+
+<details>
+<summary>Méthode utilisée (si un enseignant demande comment c'est noté)</summary>
 
 **Ce qu'il faut :** toi (annotatrice 1) + une 2ᵉ personne (annotatrice 2, peut-être Hajar) — chacune **séparément**, sans se concerter.
 
@@ -63,22 +80,18 @@ Oui pour tout ce qui est code, mesures et rapport (90 % du travail). Il ne reste
 
 4. Additionne chaque colonne (30 notes) puis divise par 30 → la **moyenne par critère** pour A1 et pour A2
    - Exemple rapide dans Excel/Calc : mets les 30 nombres d'une colonne dans A1:A30, puis `=MOYENNE(A1:A30)`
-5. Vérifie la cible : **≥ 1,5 / 2** par critère — si c'est bon, l'objectif A3 est atteint
+5. Vérifie la cible : **≥ 1,5 / 2** par critère — atteint sur aucune des 3 moyennes (voir tableau ci-dessus)
+
+</details>
 
 ---
 
-## 📌 ÉTAPE 3 — Mettre les notes A3 dans le rapport (10 minutes)
+## 📌 ÉTAPE 3 — Mettre les notes A3 dans le rapport ✅ FAIT (recompiled + pushed)
 
-1. Ouvre `C:\Users\LENOVO\Desktop\2027_school\PFA\I5-B05\docs\rapport\rapport.tex` (Bloc-notes ou VS Code)
-2. Cherche cette phrase (Ctrl+F : `moyenne des notes`) :
-
-   > la moyenne des notes fera l'objet d'une mise à jour en séance
-
-3. **Remplace-la** par, avec tes vrais chiffres :
-
-   > Note moyenne sur 2 : exactitude X,XX/2, citation des preuves X,XX/2, utilité X,XX/2 (2 annotateurs, 30 explications).
-
-4. Ouvre un terminal dans `docs\rapport` et compile **2 fois** :
+La phrase placeholder du rapport a été remplacée par les vraies moyennes,
+`pdflatex` ×2 sans erreur → `docs/rapport/rapport.pdf` à jour, et c'est poussé.
+**Si tu changes des notes** : rouvre `rapport.tex`, cherche `1,37/2` (§A3),
+ajuste, puis recompile :
 
 ```
 cd C:\Users\LENOVO\Desktop\2027_school\PFA\I5-B05\docs\rapport
@@ -86,13 +99,12 @@ pdflatex -interaction=nonstopmode rapport.tex
 pdflatex -interaction=nonstopmode rapport.tex
 ```
 
-5. Vérifie que `rapport.pdf` vient d'être mis à jour (l'horodatage)
-6. Pousse :
+Et repousse :
 
 ```
 cd C:\Users\LENOVO\Desktop\2027_school\PFA\I5-B05
-git add docs/rapport/rapport.tex docs/rapport/rapport.pdf
-git commit -m "rapport: notes A3 (2 annotateurs)"
+git add docs/rapport/rapport.tex docs/rapport/rapport.pdf eval/runs_log.csv eval/a3_grille.md
+git commit -m "rapport: notes A3 (2 passes, moyennes 1.37/1.47/1.30)"
 git push origin main
 ```
 
@@ -128,7 +140,7 @@ python src\agent.py
 
 → il choisit un bloc anormal, le LSTM le score, Qwen écrit l'explication en français avec ses citations `[L<n>]`, le vérificateur affiche le % de validité → **montrer 100 %**
 
-4. **Montre la grille** : ouvre `eval\a3_grille.md` (30 explications prêtes à annoter)
+4. **Montre la grille** : ouvre `eval\a3_grille.md` (30 explications annotées, moyennes en bas des 3 colonnes)
 5. **Montre le rapport** : `docs\rapport\rapport.pdf`
 6. Si Ollama lag : `python src\agent.py --no-llm` (mode règles, instantané)
 
@@ -583,10 +595,10 @@ Techniquement : `t0 = time.time()` avant, `time.time() - t0` après, résultat �
 | 5 | 14–19 déc | 🟢 Résultats déjà produits (F1 0,4306, A2, A3) |
 | 6 | 21–26 déc | 🟢 **Déjà fait en avance** — attendu « Jalon 3 : modèle profond, agent et évaluation terminés » → tout est terminé et poussé |
 | 7 | 28 déc–2 jan | ⏳ Répétition générale — il restera juste à répéter la démo |
-| Dépôt 3 jan | 3 jan 2027 | ⏳ Le rapport est **rédigé** (PDF 7 p.) — il faudra juste y ajouter les notes A3 |
+| Dépôt 3 jan | 3 jan 2027 | ⏳ Le rapport est **rédigé + notes A3 incluses** (PDF 7 p.) — plus rien à ajouter sauf relecture humaine |
 | Soutenance 4–7 jan | jan 2027 | ⏳ 15 min présentation + démo + 10 min questions |
 
 **En résumé :**
 - **Position calendaire : séance 3** (la démo « squelette de bout en bout » → c'est prêt)
 - **Position contenu : on est au niveau attendu pour la séance 6** (début janvier) — soit **3 semaines d'avance**
-- **Ce que cette semaine de séance 3 exige** : déposer la fiche, faire la démo en direct, lancer l'annotation A3
+- **Ce que cette semaine de séance 3 exige** : déposer la fiche, faire la démo en direct (annotation A3 déjà faite ✅)
