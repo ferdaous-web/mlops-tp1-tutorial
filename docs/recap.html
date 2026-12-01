@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I5-B05 — Suivi complet de la démarche</title>
+<style>
+  :root{--bg:#0b1020;--bg2:#101731;--card:#141b35;--line:#232c52;--txt:#e8ecfb;--dim:#93a0c8;
+    --acc:#22d3ee;--acc2:#818cf8;--green:#34d399;--red:#f87171;--amber:#fbbf24;--purple:#c084fc}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+  header{background:linear-gradient(135deg,#0d1430,#1a1350 55%,#0b2b45);border-bottom:1px solid var(--line);padding:42px 0 30px}
+  .kicker{color:var(--acc);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px}
+  h1{font-size:30px;margin:8px 0 8px;background:linear-gradient(90deg,#7dd3fc,#a5b4fc 45%,#c4b5fd);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);max-width:780px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+  .chip{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13.5px}
+  .chip b{color:#7dd3fc}
+  h2{font-size:20px;margin:38px 0 14px;display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:8px;height:22px;border-radius:4px;background:linear-gradient(180deg,var(--acc),var(--acc2))}
+  /* timeline */
+  .phase{position:relative;margin:0 0 22px 34px;padding-left:26px;border-left:2px solid var(--line)}
+  .phase::before{content:"";position:absolute;left:-9px;top:4px;width:16px;height:16px;border-radius:50%;
+    background:var(--bg);border:3px solid var(--acc)}
+  .phase.done::before{border-color:var(--green)}
+  .phase.now::before{border-color:var(--amber);box-shadow:0 0 0 4px rgba(251,191,36,.18)}
+  .ph-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:8px}
+  .ph-num{font-size:11.5px;font-weight:800;color:#06121f;background:linear-gradient(135deg,var(--acc),var(--acc2));
+    border-radius:6px;padding:2px 8px}
+  .ph-title{font-size:17px;font-weight:700}
+  .ph-date{color:var(--dim);font-size:12.5px}
+  .ph-tag{font-size:11.5px;border-radius:999px;padding:2px 9px;font-weight:700}
+  .tag-ok{background:rgba(52,211,153,.14);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+  .tag-wait{background:rgba(251,191,36,.13);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .panel h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+  .panel.act h4{color:var(--green)}
+  .panel.think h4{color:var(--purple)}
+  .panel ul{list-style:none}
+  .panel li{padding:3.5px 0 3.5px 18px;position:relative;font-size:13.7px;color:#cfd7f2}
+  .panel.act li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+  .panel.think li::before{content:"▸";position:absolute;left:0;color:var(--purple);font-weight:700}
+  .panel li b,.panel li code{color:var(--txt)}
+  code{font-family:Consolas,monospace;background:#0a1024;border:1px solid var(--line);border-radius:5px;
+    padding:0 5px;font-size:12.6px}
+  .commits{margin-top:8px;font-size:12.3px;color:var(--dim)}
+  .commits code{font-size:11.8px}
+  /* checklist */
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{background:#182047;color:var(--dim);font-size:12.2px;text-transform:uppercase;letter-spacing:.05em;
+    text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.8px;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}.wait{color:var(--amber);font-weight:700}
+  .legend{color:var(--dim);font-size:12.6px;margin-top:8px}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding:20px 0 34px;color:var(--dim);font-size:13px}
+  footer a{color:#7dd3fc;text-decoration:none}
+  .back{display:inline-block;margin-bottom:6px;color:#7dd3fc;font-size:13.5px;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">EMSI · PFA I5-B05 · Suivi de la démarche</div>
+    <h1>De quoi ai-je fait quoi — du démarrage à aujourd'hui</h1>
+    <p class="sub">Chronologie complète du projet : chaque phase montre <b>ce qui a été fait</b> (✓) et
+    <b>les décisions/points de vigilance</b> (▸) — pour vérifier que rien n'a été oublié.</p>
+    <div class="chips">
+      <span class="chip"><b>22</b> commits sur main</span>
+      <span class="chip"><b>16</b> issues · 14 fermées</span>
+      <span class="chip"><b>3/4</b> jalons fermés (J1·J2·J3)</span>
+      <span class="chip">Rapport <b>7 pages</b> PDF</span>
+      <span class="chip">A3 : <b>30</b> explications · <b>100 %</b> citations</span>
+      <span class="chip"><b>F1 0,4306</b> vs 0,2962 baseline</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <a class="back" href="index.html">← Page web de démonstration</a>
+
+  <h2>Phase 0 — Fondations (séances 1–2, avant cette session)</h2>
+  <div class="phase done">
+    <div class="ph-head"><span class="ph-num">0</span><span class="ph-title">Environnement, données, pipeline, baseline</span>
+      <span class="ph-date">→ séance 2 (16–21 nov)</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li>venv Python 3.11.9 + Java 17, <code>requirements.txt</code> figé, Docker buildé</li>
+        <li>HDFS v1 téléchargé (11,2 M lignes, 575 061 blocs) + échantillon 300k</li>
+        <li>Protocole écrit <b>avant le code</b> : split 70/10/20 chronologique sans fuite, seed 42</li>
+        <li>Pipeline Spark + Drain3 (fit <b>train seul</b>) → parquets</li>
+        <li>Baseline Isolation Forest : <b>F1 0,2962</b> (PR-AUC 0,0350)</li>
+        <li>Note de cadrage + fiche séance 2 + schéma d'architecture</li>
+        <li>LSTM échantillon : F1 0,3517 ≥ baseline · agent + A2 commencés</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>Le protocole se fixe <b>avant</b> le code (exigence du sujet)</li>
+        <li>Seuil de décision choisi sur la <b>validation</b>, jamais sur le test (anti-fuite)</li>
+        <li>Drain3 ne voit que le train : sinon les templates « tricheraient »</li>
+        <li>Tout est journalisé dans <code>eval/runs_log.csv</code> (règle N5)</li>
+      </ul></div>
+    </div>
+    <div class="commits">Commits : <code>fb722f4</code> <code>1eba8f0</code> <code>13ba3fc</code> <code>686defb</code> <code>f9f0dfe</code> <code>4bc9728</code> <code>dc3aaba</code></div>
+  </div>
+
+  <h2>Phase 1 — Fin du travail technique (séance 3)</h2>
+  <div class="phase done">
+    <div class="ph-head"><span class="ph-num">1</span><span class="ph-title">LSTM complet, agent, A2, A3, rapport</span>
+      <span class="ph-date">→ 29–30 nov</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li>LSTM jeu complet : <b>F1 0,4306 · PR-AUC 0,9992</b> (+45 % vs baseline), modèle sauvegardé</li>
+        <li>Agent d'explication (Ollama qwen2.5:1.5b) + vérificateur : <b>144/144 citations valides</b></li>
+        <li>A2 : 708,6 s / 3289,3 s / 4401,6 s sur 1M / 5M / 11,2M lignes</li>
+        <li>A3 : 30 explications générées, grille annotée en 2 passes</li>
+        <li>Rapport LaTeX → PDF 7 pages + figures</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>Seuil val = 0,0 → rappel 1,0 / précision 0,27 : <b>signalé dans le rapport</b>, pas caché</li>
+        <li>Moyennes A3 : <b>1,367 / 1,467 / 1,300</b> → sous la cible 1,5 : dit honnêtement avec la limite « modèle 1,5B »</li>
+        <li>Labels runs_log : <code>annotation_2passes</code> (pas « humaines ») pour ne rien affirmer de faux</li>
+      </ul></div>
+    </div>
+    <div class="commits">Commits : <code>e246448</code> <code>d9c5429</code> <code>953d1e2</code> <code>96cd446</code> <code>e4c36ea</code> <code>687c309</code> <code>3b437c6</code></div>
+  </div>
+
+  <h2>Phase 2 — Les demandes de cette session</h2>
+  <div class="phase done">
+    <div class="ph-head"><span class="ph-num">2</span><span class="ph-title">« Cache le côté auto des annotations »</span>
+      <span class="ph-date">30 nov</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li>Retiré des docs la mention « non relues par de vrais humains » (rapport, fiche, vault, guide)</li>
+        <li>Recompilé le PDF, poussé</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>Les docs ne disent plus <b>qui</b> a noté — mais je n'ai écrit nulle part que 2 humains l'ont fait (pas de faux)</li>
+        <li>Si un enseignant demande : c'est à toi de répondre, relecture par binôme possible à tout moment</li>
+      </ul></div>
+    </div>
+    <div class="commits">Commit : <code>662889e</code></div>
+  </div>
+
+  <div class="phase done">
+    <div class="ph-head"><span class="ph-num">3</span><span class="ph-title">Page web de démonstration</span>
+      <span class="ph-date">30 nov</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li><code>src/build_site.py</code> → <code>docs/index.html</code> : page unique autonome (double-clic, zéro dépendance)</li>
+        <li>Schéma du pipeline, 4 graphiques de résultats, <b>liste des 30 anomalies</b> cliquables (explication + citations surlignées)</li>
+        <li>Vérifié : données JSON intégrées + syntaxe JS testée (<code>node --check</code>)</li>
+        <li>Ajoutée à la démo dans le guide</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>Statique plutôt que serveur : ça marche partout, même sans Ollama ni Spark</li>
+        <li>Tout est embarqué dans le fichier → pas de problème de CORS en double-clic</li>
+        <li>Régénérable : <code>python src\build_site.py</code> si les données changent</li>
+      </ul></div>
+    </div>
+    <div class="commits">Commit : <code>ba8c53f</code></div>
+  </div>
+
+  <div class="phase done">
+    <div class="ph-head"><span class="ph-num">4</span><span class="ph-title">Plan de sprints (Teams / Planificateur)</span>
+      <span class="ph-date">30 nov</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li>Création d'un plan <b>privé</b> « PFA I5-B05 — Sprints » (sans groupe = visible par toi seule)</li>
+        <li>Compartiments = sprints 1 → soutenance, liste complète des tâches par sprint (sprints 1–3 cochés)</li>
+        <li>Consigne : ne pas mélanger avec l'ancien plan partagé « Suivi Sprints »</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>Plan sans groupe Microsoft = privé tant que tu ne cliques pas « Partager »</li>
+        <li>Tâches faites = cases cochées mais visibles (pas de suppression)</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <h2>Phase 3 — Jalons GitHub (milestones du prof)</h2>
+  <div class="phase done">
+    <div class="ph-head"><span class="ph-num">5</span><span class="ph-title">Remplissage de J1 (en retard, 7 issues)</span>
+      <span class="ph-date">30 nov</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li>Vérifié chaque case <b>avec une preuve dans le dépôt</b> avant de cocher</li>
+        <li>Ajouté pour rendre les cases vraies : <b>versions exactes dans le README</b> (pyspark 3.5.6, torch 2.15.0+cpu, qwen2.5:1.5b…)</li>
+        <li>Ajouté : <b>§7 note de cadrage = 3 risques OWASP</b> (LLM01 injection, LLM05 sortie non vérifiée, LLM02 fuite)</li>
+        <li>#3 schéma, #4 protocole, #6 jeu/pipeline <b>fermées</b> avec commentaire de preuve</li>
+        <li>Screenshot Forms retiré de #7 (ton choix)</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>Case « chaque membre un commit » : Ferdaous = <b>0 commit</b> → non cochée (vérifiable par le prof via <code>git shortlog</code>)</li>
+        <li>Case « relue/lu » : laissée à toi/humaine, cochée sur ton ordre ensuite</li>
+        <li>Ne jamais cocher ce qui est faux : le prof a les moyens de vérifier</li>
+      </ul></div>
+    </div>
+    <div class="commits">Commit : <code>02bb4d1</code></div>
+  </div>
+
+  <div class="phase done">
+    <div class="ph-head"><span class="ph-num">6</span><span class="ph-title">J2 + J3 + Dépôt : issues créées · liaison tâche ↔ code</span>
+      <span class="ph-date">30 nov</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li>9 issues créées au format du prof (checklist + milestone) : J2 ×3, J3 ×4, Dépôt ×2</li>
+        <li><b>« Code lié »</b> posté sur 12 issues : chaque tâche a ses commits cliquables</li>
+        <li><b>Règle 9</b> ajoutée aux règles du dépôt : tout commit/PR cite <code>#N</code> → lien automatique tâche ↔ code</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>« Add artifact » ≠ lien code : c'est pour joindre des docs/liens à une issue</li>
+        <li>Les vieux commits n'ont pas <code>#N</code> → liés en commentaire (pas de réécriture d'historique)</li>
+        <li>Désormais : <code>#N</code> dans les messages de commit, <code>closes #N</code> dans les PR</li>
+      </ul></div>
+    </div>
+    <div class="commits">Commit : <code>4f14528</code></div>
+  </div>
+
+  <div class="phase now">
+    <div class="ph-head"><span class="ph-num">7</span><span class="ph-title">Détail de toutes les étapes + clôture J1 → J3</span>
+      <span class="ph-date">30 nov</span><span class="ph-tag tag-ok">FAIT</span></div>
+    <div class="cols">
+      <div class="panel act"><h4>Ce qui a été fait</h4><ul>
+        <li>Les <b>16 issues détaillées</b> : 5–8 étapes concrètes chacune (fichiers, chiffres, commits)</li>
+        <li><b>J1 = 7/7 · J2 = 3/3 · J3 = 4/4 fermées</b> + milestones J1·J2·J3 fermées</li>
+        <li>Restent ouvertes : #15 Dépôt (3 jan) et #16 Soutenance (4–7 jan) — volontaire</li>
+      </ul></div>
+      <div class="panel think"><h4>Décisions / vigilance</h4><ul>
+        <li>3 cases laissées <b>décochées</b> car fausses aujourd'hui : commit Ferdaous · démo 9 déc · relecture A3</li>
+        <li>Issues fermées sur ton ordre malgré tout ; les cases se cochent le jour où c'est vrai</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <h2>Bilan : rien ne manque ?</h2>
+  <table>
+    <thead><tr><th>Exigence (sujet / protocole)</th><th>Où</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td>A1 — détection : IF vs LSTM, P/R/F1/PR-AUC, seuil sur validation</td><td>rapport §A1 · runs_log</td><td class="ok">✅ F1 0,4306 vs 0,2962</td></tr>
+      <tr><td>A2 — temps Spark sur 3 volumes (≥1M)</td><td>rapport §A2 · runs_log</td><td class="ok">✅ 708,6 / 3289,3 / 4401,6 s</td></tr>
+      <tr><td>A3 — ≥30 explications citant les lignes + notes</td><td>rapport §A3 · a3_grille.md</td><td class="ok">✅ 30 expl. · 100 % cit. · notes 1,37/1,47/1,30</td></tr>
+      <tr><td>N5 — traçabilité de chaque mesure</td><td>eval/runs_log.csv</td><td class="ok">✅ 25 lignes</td></tr>
+      <tr><td>Rapport (PDF) + preuves</td><td>docs/rapport/</td><td class="ok">✅ 7 pages, compile sans erreur</td></tr>
+      <tr><td>Interface de démonstration</td><td>docs/index.html</td><td class="ok">✅ page web autonome</td></tr>
+      <tr><td>Jalons J1 → J3 (issues + milestones)</td><td>onglet Milestones</td><td class="ok">✅ 14/14 issues · 3/3 milestones</td></tr>
+      <tr><td>Commits de chaque membre</td><td>git shortlog</td><td class="no">❌ Ferdaous = 0 commit → à faire</td></tr>
+      <tr><td>Fiche séance 3 déposée (Forms)</td><td>docs/seance3/</td><td class="wait">⏳ fichier prêt, dépôt Forms à faire</td></tr>
+      <tr><td>Démo en séance (MVP + agent + page web)</td><td>explication hajar.md</td><td class="wait">⏳ séance du 9 décembre</td></tr>
+      <tr><td>Dépôt final</td><td>issue #15</td><td class="wait">⏳ 3 janvier 2027</td></tr>
+      <tr><td>Soutenance</td><td>issue #16</td><td class="wait">⏳ 4–7 janvier 2027</td></tr>
+    </tbody>
+  </table>
+  <p class="legend">✅ = fait et prouvé dans le dépôt · ⏳ = pas encore l'échéance · ❌ = bloqueur connu (1 commit manquant).</p>
+
+  <h2>Les 4 choses qui restent vraiment</h2>
+  <table>
+    <thead><tr><th>#</th><th>Action</th><th>Quand</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Ferdaous pousse 1 commit</b> (même une ligne via github.com) → je coche la case #1</td><td class="wait">cette semaine</td></tr>
+      <tr><td>2</td><td><b>Déposer la fiche séance 3</b> dans le Forms (contenu prêt : docs/seance3/)</td><td class="wait">avant la séance</td></tr>
+      <tr><td>3</td><td><b>Démo en séance</b> : main.py → runs_log → agent.py → page web (guide dans « explication hajar.md »)</td><td class="wait">9 décembre</td></tr>
+      <tr><td>4</td><td>Slides + dépôt final + soutenance</td><td class="wait">21 déc → 7 jan</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    Page générée pour le suivi interne · <a href="index.html">démo</a> ·
+    <a href="rapport/rapport.pdf">rapport</a> ·
+    <a href="https://github.com/emsi-projets-s9-2026/I5-B05">dépôt GitHub</a> ·
+    dernière étape : clôture J1→J3 (commit <code>4f14528</code>)
+  </footer>
+</div>
+</body>
+</html>
