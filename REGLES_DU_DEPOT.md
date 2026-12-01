@@ -10,3 +10,4 @@ Ces règles reprennent les exigences non fonctionnelles du cahier des charges. E
 6. **Branches et pull requests.** On travaille sur une branche par tâche, puis on fusionne dans `main` par pull request relue par un autre membre.
 7. **Actions sensibles.** Toute action à effet réel est simulée ou soumise à validation humaine.
 8. **Laboratoire isolé.** Toute attaque se fait uniquement dans l'environnement créé par l'équipe, jamais sur un service réel, le réseau de l'école ou un tiers. Les charges d'attaque restent dans ce dépôt privé.
+9. **Référence tâche ↔ code.** Tout commit ou pull request qui concerne une tâche mentionne son numéro d'issue dans le message (`#12`), et un PR qui doit la terminer écrit `closes #12` (fermeture automatique à la fusion). L'association sprint (milestone) ↔ tâche (issue) ↔ code (commit) reste ainsi traçable.
