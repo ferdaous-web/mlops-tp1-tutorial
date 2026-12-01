@@ -84,3 +84,11 @@ Composants :
 | HDFS problématique (format, volume) | Plan B : BGL (4,7 M lignes). |
 | Fuite entraînement/test | Découpage chronologique par bloc, Drain appris sur l'entraînement uniquement. |
 | Retard de mise en place | Prioriser le squelette bout en bout pour la séance 3. |
+
+Les 3 risques les plus pertinents au regard de l'**OWASP Top 10 for LLM Applications** :
+
+| Risque OWASP | Parade |
+|---|---|
+| **LLM01 — Prompt injection** : une ligne de log malveillante contient des instructions qui parasitent le prompt | Agent en lecture seule (aucune action), prompt isolé du contenu des logs, sortie limitée à une explication + citations |
+| **LLM05 — Mauvaise gestion des sorties** : l'explication du LLM est crue telle quelle (hallucination) | Vérificateur automatique : chaque `[L<n>]` citée doit exister dans le bloc (100 % mesuré, 0 tolérance) |
+| **LLM02 — Divulgation d'informations sensibles** : les logs internes (adresses IP, chemins) partiraient vers un service externe | LLM 100 % local via Ollama : aucune donnée ne quitte la machine |

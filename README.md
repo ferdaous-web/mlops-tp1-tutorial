@@ -39,6 +39,10 @@ docker compose up --build
 
 Sous Windows PowerShell : `Copy-Item .env.example .env`, puis `docker compose up --build`.
 
+**Modèle choisi et versions exactes** : LLM `qwen2.5:1.5b` (Ollama, local) ; Python 3.11.9 ·
+Java 17 · pyspark 3.5.6 · drain3 0.9.11 · scikit-learn 1.9.1 · torch 2.15.0+cpu
+(détail figé dans [`requirements.txt`](requirements.txt)).
+
 Modèle de langage utilisé : à définir dans `.env` (`LLM_PROVIDER=ollama`, `LLM_MODEL=`).
 
 ## Utilisation
